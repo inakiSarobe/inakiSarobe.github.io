@@ -29,6 +29,7 @@ window.PROFILE = {
       "HackTheBox: <b>DoubleTake</b> → root (cadena de 2 CVEs)",
       "<b>Bug bounty</b> en programas públicos",
       "LINSI (UTN): herramienta de <b>pentesting automatizado</b>",
+      "<b>morochoAi</b>: pentesting asistido por IA, publicado como código abierto",
       "<b>CyberWar</b> / <b>morocho.ai</b> — Red Team con IA",
       "Cisco Networking Academy: curso <b>Hacker ético</b> (en curso)"
     ]
@@ -344,6 +345,72 @@ window.PROFILE = {
   /* ---------- Anexo C: proyectos propios ---------- */
   projects: [
     {
+      name: "morochoAi", featured: true,
+      kind: "Pentesting asistido por IA · proyecto principal",
+      stack: "Python · FastAPI · Claude · MCP · SQLite · Docker",
+      desc: "Framework de red team que orquesta a Claude para descubrir, analizar y verificar vulnerabilidades en sistemas autorizados, con reglas de enfrentamiento que se hacen cumplir por código, ejecución aislada y cada hallazgo atado a su evidencia.",
+      summary: "Le describís el objetivo y el alcance desde el navegador. La IA arma un plan, ejecuta las pruebas y las encadena mientras mirás todo en vivo y podés pausarla o corregirla. Lo diseñé para que automatizar un pentest no implique perder el control del alcance ni de los datos del cliente.",
+      facts: [
+        ["~25.000", "líneas de Python"],
+        ["70", "subagentes especializados"],
+        ["46", "herramientas MCP propias"],
+        ["241", "tests automatizados"]
+      ],
+      sections: [
+        {
+          title: "Qué problema resuelve",
+          items: [
+            "Un pentest tiene mucho trabajo repetitivo (recon, escaneo, verificar falsos positivos, documentar) que se puede delegar en un agente de IA.",
+            "El riesgo de delegarlo es que la IA salga del alcance, filtre datos del objetivo o reporte hallazgos que no puede probar. morochoAi está construido alrededor de esos tres riesgos."
+          ]
+        },
+        {
+          title: "Cómo funciona",
+          items: [
+            "Interfaz web (FastAPI + SSE) → orquestador → Claude a través de un servidor MCP de pentest → ejecutor aislado y firewall de datos → evidencia e informe.",
+            "Un router liviano elige, para cada objetivo, qué subagentes cargar (SQLi, IDOR, SSRF, JWT, OAuth, recon, validación, deduplicación, redacción del informe, entre otros).",
+            "Plan de ataque persistente con varios workers en paralelo: se puede pausar, reanudar y ajustar.",
+            "Memoria en SQLite con índice semántico, para que el siguiente turno arranque sabiendo lo que ya se encontró.",
+            "Módulo de análisis de código (SAST) asistido por IA y modelo local opcional (Ollama) para tareas de apoyo, apagado por defecto."
+          ]
+        },
+        {
+          title: "Decisiones de seguridad",
+          items: [
+            "<b>Reglas de enfrentamiento (RoE) mecánicas:</b> un hook <span class=\"mono\">PreToolUse</span> intercepta cada comando que toca la red y lo bloquea si el objetivo o la acción quedan fuera del alcance. Ante la duda, deniega. No depende de que el modelo \"se porte bien\".",
+            "<b>Ejecutor aislado:</b> los comandos corren con un usuario sin privilegios y sin acceso a las claves.",
+            "<b>Firewall de datos:</b> enmascara o tokeniza datos sensibles del objetivo antes de que lleguen a la IA.",
+            "<b>Hallazgos con recibo:</b> cada vulnerabilidad queda atada a la evidencia que la prueba (requests, salidas, capturas) y lleva severidad CVSS.",
+            "Corre solo en localhost, para un único operador, y rechaza pedidos que vengan de otras páginas del navegador."
+          ]
+        },
+        {
+          title: "Cómo lo verifiqué",
+          items: [
+            "Suite de tests determinista: <b>241 tests en 11 suites</b> (sandbox de ejecución, firewall, RoE, flujos, plan, interfaz e informe), sin servicios externos. Pasan completos.",
+            "CI en GitHub Actions: tests más escaneo de secretos (gitleaks), dependencias (pip-audit) y SAST (bandit).",
+            "Documentación de arquitectura en el repo: visión general, aplicación de las RoE, flujo de cada turno, memoria y ruteo de modelos."
+          ]
+        },
+        {
+          title: "Límites",
+          items: [
+            "Necesita una suscripción propia de Claude; la calidad de los resultados depende del modelo.",
+            "Es una herramienta para un solo operador en su propia máquina, no un servicio multiusuario.",
+            "Incluye un runner para CVE-Bench, pero todavía no publiqué resultados de benchmark: no hay una métrica pública de tasa de detección.",
+            "Solo para uso autorizado: sistemas propios, programas de bug bounty que lo permitan o engagements contratados."
+          ]
+        }
+      ],
+      role: "Proyecto personal. Diseñé y desarrollé la herramienta completa; el código es abierto (licencia MIT).",
+      url: "https://github.com/inakiSarobe/morochoAi",
+      links: [
+        { label: "Código en GitHub", url: "https://github.com/inakiSarobe/morochoAi" },
+        { label: "README en español", url: "https://github.com/inakiSarobe/morochoAi/blob/main/readmes/README.es.md" },
+        { label: "Cómo se aplican las RoE", url: "https://github.com/inakiSarobe/morochoAi/blob/main/docs/roe-enforcement.md" }
+      ]
+    },
+    {
       name: "CyberWar 2026", kind: "Red Team · IA", stack: "Python · Claude Code · Docker · WSL",
       desc: "Centro de comando para el CTF attack-defense de HackerTech 2026: alrededor de 46 agentes, un router RAG, replay de exploits, flags, SLA y documentación de fixes.",
       url: "https://github.com/inakiSarobe/Projects/tree/main/cyberwar"
@@ -386,6 +453,7 @@ window.PROFILE = {
 
   repoNotes: {
     "Projects": "Monorepo: CyberWar, h1-scrap, AI-Workspace, TradeAI, ReparAI, juegos y prácticas.",
+    "morochoAi": "Framework de pentesting asistido por IA: RoE aplicadas por código, ejecutor aislado y hallazgos con evidencia.",
     "Informes-Tecnicos": "Informes de CVEs explotados en laboratorio (PDF / DOCX).",
     "morocho": "Demo interactiva de morocho.ai, parte de la presentación del proyecto a Ekoparty 2026."
   }
