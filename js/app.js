@@ -147,6 +147,8 @@
       <ul class="now__list">${(P.now.items || []).map((it) => `<li>${it}</li>`).join("")}</ul>
     </section>` : ""}
 
+    ${featuredBlock()}
+
     <h2 class="vtitle">Explorá</h2>
     <section class="tiles reveal in">
       ${tile("capacidades", "★", "Capacidades", "Lo que sé hacer, con evidencia")}
@@ -158,6 +160,18 @@
       ${tile("contacto", "@", "Contacto", "Hablemos")}
     </section>`;
   };
+  function featuredBlock() {
+    const p = (P.projects || []).find((x) => x.featured);
+    if (!p) return "";
+    return `
+    <h2 class="vtitle">Proyecto destacado</h2>
+    <a class="card card--featured feat reveal in" href="#/proyectos/${slug(p.name)}">
+      <div class="card__top"><b>${esc(p.name)}</b><span class="card__kind">${esc(p.kind)}</span></div>
+      <div class="card__meta">${esc(p.desc)}</div>
+      <div class="card__stack mono">${esc(p.stack)}</div>
+      <span class="feat__more">Ver cómo funciona y cómo lo verifiqué →</span>
+    </a>`;
+  }
   const tile = (sec, icon, title, sub) =>
     `<a class="tile" href="#/${sec}"><span class="tile__ico">${icon}</span><b>${esc(title)}</b><span>${esc(sub)}</span></a>`;
 
@@ -314,16 +328,26 @@
       <h1 class="vhead">${esc(p.name)}</h1>
       <p class="proj-kind">${esc(p.kind)} · <span class="mono">${esc(p.stack)}</span></p>
       <p class="proj-desc">${esc(p.desc)}</p>
+      ${p.summary ? `<p class="proj-desc">${esc(p.summary)}</p>` : ""}
+      ${p.role ? `<p class="proj-role"><b>Mi rol:</b> ${esc(p.role)}</p>` : ""}
+      ${p.facts ? `<section class="kpis proj-facts" aria-label="Datos del proyecto">${p.facts.map((f) =>
+        `<div class="kpi"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("")}</section>` : ""}
       <div class="hero__cta">
+        ${p.links ? p.links.map((l, i) => `<a class="btn ${i ? "btn--ghost" : "btn--go"}" href="${l.url}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join("") : `
         ${p.url ? `<a class="btn btn--ghost" href="${p.url}" target="_blank" rel="noopener">${p.url.includes("github.com") ? "Código" : "Demo en vivo"} ↗</a>` : ""}
-        ${p.repo ? `<a class="btn btn--ghost" href="${p.repo}" target="_blank" rel="noopener">Repo ↗</a>` : ""}
-      </div>`;
+        ${p.repo ? `<a class="btn btn--ghost" href="${p.repo}" target="_blank" rel="noopener">Repo ↗</a>` : ""}`}
+      </div>
+      ${(p.sections || []).map((sec) => `
+      <section class="proj-sec">
+        <h2 class="vtitle">${esc(sec.title)}</h2>
+        <ul class="proj-list">${sec.items.map((it) => `<li>${it}</li>`).join("")}</ul>
+      </section>`).join("")}`;
     }
     return `
     <h1 class="vhead">Proyectos <span class="vhead__sub">herramientas y sistemas propios</span></h1>
     <div class="cards">${projs.map((p) => `
-      <a class="card" href="#/proyectos/${slug(p.name)}">
-        <div class="card__top"><b>${esc(p.name)}</b></div>
+      <a class="card${p.featured ? " card--featured" : ""}" href="#/proyectos/${slug(p.name)}">
+        <div class="card__top"><b>${esc(p.name)}</b>${p.featured ? `<span class="pill pill--live">destacado</span>` : ""}</div>
         <span class="card__kind">${esc(p.kind)}</span>
         <div class="card__meta">${esc(p.desc).slice(0, 110)}…</div>
         <div class="card__stack mono">${esc(p.stack)}</div>
@@ -440,6 +464,7 @@
   async function loadRepos() {
     const box = $("#repos"); if (!box) return;
     const fb = [
+      { name: "morochoAi", language: "Python", html_url: `https://github.com/${P.githubUser}/morochoAi` },
       { name: "Projects", language: "Python", html_url: `https://github.com/${P.githubUser}/Projects` },
       { name: "morocho", language: "HTML", html_url: `https://github.com/${P.githubUser}/morocho`, homepage: "https://inakisarobe.github.io/morocho/" },
       { name: "Informes-Tecnicos", language: null, html_url: `https://github.com/${P.githubUser}/Informes-Tecnicos` }
